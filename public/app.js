@@ -7,7 +7,14 @@ async function loadChallenges() {
 
   if (!list) return;
 
-  list.textContent = "Loading challenges...";
+  list.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "loading";
+  loading.textContent = "Loading challenges...";
+  list.appendChild(loading);
+
+  if (error) error.textContent = "";
 
   try {
     const response = await fetch(`${API_BASE}/api/challenges`);
@@ -17,12 +24,17 @@ async function loadChallenges() {
     }
 
     const data = await response.json();
-    const challenges = data.challenges || [];
+    const challenges = Array.isArray(data.challenges)
+      ? data.challenges
+      : [];
 
     list.replaceChildren();
 
     if (challenges.length === 0) {
-      list.textContent = "No published challenges yet.";
+      const empty = document.createElement("p");
+      empty.className = "loading";
+      empty.textContent = "No published challenges yet.";
+      list.appendChild(empty);
       return;
     }
 
@@ -35,19 +47,27 @@ async function loadChallenges() {
       category.textContent = challenge.category || "SKILL CHALLENGE";
 
       const title = document.createElement("h3");
-      title.textContent = challenge.title;
+      title.textContent = challenge.title || "Untitled Challenge";
 
       const description = document.createElement("p");
-      description.textContent = challenge.description || "";
+      description.textContent =
+        challenge.description || "No description available.";
 
       card.append(category, title, description);
       list.appendChild(card);
     });
 
-    if (error) error.textContent = "";
   } catch (err) {
     console.error("Failed to load challenges:", err);
-    list.textContent = "Unable to load challenges. Please try again later.";
+
+    list.replaceChildren();
+
+    const message = document.createElement("p");
+    message.className = "loading";
+    message.textContent =
+      "Unable to load challenges. Please try again later.";
+
+    list.appendChild(message);
 
     if (error) {
       error.textContent = err.message;
@@ -55,4 +75,6 @@ async function loadChallenges() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadChallenges);
+document.addEventListener("DOMContentLoaded", () => {
+  loadChallenges();
+});

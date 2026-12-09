@@ -61,6 +61,9 @@ export default {
       }, 501);
     }
 
-    return json({ error: "Not found" }, 404);
-  }
-};
+if (env.ASSETS && (request.method === "GET" || request.method === "HEAD")) {
+  return env.ASSETS.fetch(request);
+}
+
+return json({ error: "Not found" }, 404);
+    

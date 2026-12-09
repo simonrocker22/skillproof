@@ -77,11 +77,6 @@ export default {
       }, 501);
     }
 
-    // Serve the website from the public directory
-    if (env.ASSETS && (request.method === "GET" || request.method === "HEAD")) {
-      return env.ASSETS.fetch(request);
-    }
-
     return json({ error: "Not found" }, 404);
   }
 };
